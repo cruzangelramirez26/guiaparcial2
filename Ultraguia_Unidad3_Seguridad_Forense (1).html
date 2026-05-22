@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultraguía · Seguridad Informática y Análisis Forense — Unidad 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b09;
+  --bg2:#0b1310;
+  --panel:#0e1814;
+  --panel2:#11201a;
+  --line:#1e2f27;
+  --neon:#c8ff5e;
+  --neon-dim:#9fd44a;
+  --cyan:#54e3c2;
+  --red:#ff5b6e;
+  --amber:#ffb454;
+  --blue:#5aa6ff;
+  --txt:#e9f3ec;
+  --muted:#8ba093;
+  --muted2:#5f7268;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{
+  background:
+    radial-gradient(900px 500px at 85% -5%, rgba(200,255,94,.08), transparent 60%),
+    radial-gradient(700px 600px at -10% 30%, rgba(84,227,194,.06), transparent 55%),
+    var(--bg);
+  color:var(--txt);
+  font-family:'Sora',sans-serif;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);
+  background-size:46px 46px;
+}
+.layout{display:flex;max-width:1280px;margin:0 auto;position:relative;z-index:1}
+
+/* SIDEBAR */
+.nav{
+  width:262px;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;
+  padding:30px 18px 40px;border-right:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(11,19,16,.6),rgba(7,11,9,.3));
+  backdrop-filter:blur(6px);
+}
+.nav::-webkit-scrollbar{width:6px}
+.nav::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}
+.brand{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;color:var(--neon);text-transform:uppercase;margin-bottom:4px}
+.brand-sub{font-size:12px;color:var(--muted2);margin-bottom:26px;font-family:'JetBrains Mono',monospace}
+.nav a{
+  display:flex;gap:9px;align-items:baseline;text-decoration:none;color:var(--muted);
+  font-size:13.5px;padding:7px 11px;border-radius:8px;margin-bottom:2px;transition:.18s;border:1px solid transparent;
+}
+.nav a .num{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted2);min-width:20px}
+.nav a:hover{color:var(--txt);background:var(--panel);border-color:var(--line)}
+.nav a.active{color:var(--neon);background:rgba(200,255,94,.07);border-color:rgba(200,255,94,.25)}
+.nav .group-label{font-size:9.5px;letter-spacing:1.6px;color:var(--muted2);text-transform:uppercase;margin:18px 0 7px 11px;font-family:'JetBrains Mono',monospace}
+
+/* MAIN */
+main{flex:1;min-width:0;padding:0 clamp(20px,4vw,56px) 120px}
+.hero{padding:64px 0 38px;border-bottom:1px solid var(--line);margin-bottom:50px}
+.tag{display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;color:var(--neon);border:1px solid rgba(200,255,94,.3);padding:6px 13px;border-radius:30px;text-transform:uppercase;margin-bottom:24px;background:rgba(200,255,94,.04)}
+.tag .dot{width:6px;height:6px;border-radius:50%;background:var(--neon);box-shadow:0 0 10px var(--neon);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+h1{font-family:'Sora',sans-serif;font-weight:800;font-size:clamp(34px,5.4vw,62px);line-height:1.04;letter-spacing:-1.5px}
+h1 .hl{color:var(--neon)}
+.hero p{color:var(--muted);font-size:17px;margin-top:18px;max-width:660px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.chip{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);padding:6px 12px;border-radius:6px;background:var(--panel)}
+.chip b{color:var(--cyan)}
+
+section{margin-bottom:62px;scroll-margin-top:20px}
+.sec-head{display:flex;align-items:center;gap:16px;margin-bottom:8px}
+.sec-num{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--bg);background:var(--neon);padding:4px 10px;border-radius:6px;font-weight:700}
+h2{font-family:'Sora',sans-serif;font-weight:700;font-size:clamp(24px,3.2vw,33px);letter-spacing:-.5px}
+.sec-intro{color:var(--muted);font-size:15.5px;margin:10px 0 26px;max-width:820px}
+h3{font-family:'Sora',sans-serif;font-weight:600;font-size:19px;margin:34px 0 12px;color:var(--txt);display:flex;align-items:center;gap:10px}
+h3::before{content:"";width:4px;height:18px;background:var(--neon);border-radius:2px}
+h4{font-size:14.5px;font-weight:600;color:var(--cyan);margin:18px 0 8px;font-family:'JetBrains Mono',monospace;letter-spacing:.3px}
+
+p{color:#cdddd2;font-size:15px;margin-bottom:12px}
+.lead{color:var(--muted);font-size:15px}
+strong{color:var(--neon-dim);font-weight:600}
+em{color:var(--cyan);font-style:normal}
+.def{background:var(--bg2);border:1px solid var(--line);border-left:3px solid var(--cyan);border-radius:0 10px 10px 0;padding:13px 18px;margin:14px 0;font-size:14.5px}
+.def b{color:var(--cyan)}
+
+/* CARDS */
+.grid{display:grid;gap:16px;margin:18px 0}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.card{
+  background:linear-gradient(160deg,var(--panel2),var(--panel));
+  border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;position:relative;overflow:hidden;transition:.2s;
+}
+.card:hover{border-color:rgba(200,255,94,.32);transform:translateY(-2px)}
+.card::after{content:"";position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--neon),transparent)}
+.card .ic{font-size:22px;margin-bottom:10px;display:block}
+.card h5{font-size:15px;font-weight:600;color:var(--txt);margin-bottom:7px}
+.card p{font-size:13.5px;color:var(--muted);margin:0 0 7px}
+.card p:last-child{margin-bottom:0}
+.card ul.clean{margin:6px 0 0}
+.card ul.clean li{font-size:13px;margin-bottom:5px}
+.card.cyan::after{background:linear-gradient(90deg,var(--cyan),transparent)}
+.card.cyan h5{color:var(--cyan)}
+.card.red::after{background:linear-gradient(90deg,var(--red),transparent)}
+.card.red h5{color:var(--red)}
+.card.blue::after{background:linear-gradient(90deg,var(--blue),transparent)}
+.card.blue h5{color:var(--blue)}
+.card.amber::after{background:linear-gradient(90deg,var(--amber),transparent)}
+.card.amber h5{color:var(--amber)}
+
+/* lists */
+ul.clean{list-style:none;margin:8px 0 14px}
+ul.clean li{position:relative;padding-left:22px;margin-bottom:7px;font-size:14.5px;color:#cdddd2}
+ul.clean li::before{content:"▸";position:absolute;left:0;color:var(--neon);font-size:13px}
+ul.dash li::before{content:"–";color:var(--cyan)}
+ul.clean li b{color:var(--neon-dim)}
+
+/* callouts */
+.box{border-radius:12px;padding:16px 18px;margin:16px 0;border:1px solid var(--line);background:var(--panel);position:relative}
+.box.tip{border-left:3px solid var(--neon)}
+.box.warn{border-left:3px solid var(--red)}
+.box.key{border-left:3px solid var(--cyan)}
+.box .lbl{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:6px;display:block}
+.box.tip .lbl{color:var(--neon)}
+.box.warn .lbl{color:var(--red)}
+.box.key .lbl{color:var(--cyan)}
+.box p{margin:0;font-size:14px}
+.box p+p{margin-top:8px}
+
+/* CIA triad */
+.cia{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
+.cia .pillar{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 18px;text-align:center;position:relative}
+.cia .pillar .big{font-family:'JetBrains Mono',monospace;font-size:40px;font-weight:700;line-height:1}
+.cia .pillar:nth-child(1) .big{color:var(--neon)}
+.cia .pillar:nth-child(2) .big{color:var(--cyan)}
+.cia .pillar:nth-child(3) .big{color:var(--blue)}
+.cia .pillar h5{margin:10px 0 6px;font-size:16px}
+.cia .pillar p{font-size:13px;color:var(--muted);margin:0 0 8px}
+.cia .pillar .how{font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted2);border-top:1px solid var(--line);padding-top:8px}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;min-width:520px}
+th{background:var(--panel2);color:var(--neon);text-align:left;padding:11px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.6px;text-transform:uppercase;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid rgba(30,47,39,.6);color:#cdddd2}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(200,255,94,.03)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-family:'JetBrains Mono',monospace;font-weight:500}
+.p-pub{background:rgba(90,166,255,.15);color:var(--blue)}
+.p-int{background:rgba(84,227,194,.15);color:var(--cyan)}
+.p-conf{background:rgba(255,180,84,.15);color:var(--amber)}
+.p-rest{background:rgba(255,91,110,.15);color:var(--red)}
+.lvl-alto{color:var(--red);font-weight:600}
+.lvl-medio{color:var(--amber);font-weight:600}
+.lvl-bajo{color:var(--cyan);font-weight:600}
+.lvl-crit{color:var(--red);font-weight:700}
+
+/* risk meter */
+.formula{font-family:'JetBrains Mono',monospace;background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:14px 18px;text-align:center;font-size:16px;color:var(--neon);margin:14px 0}
+
+/* phases / flow */
+.flow{display:flex;flex-wrap:wrap;gap:0;margin:18px 0;counter-reset:step}
+.flow .step{flex:1;min-width:135px;background:var(--panel);border:1px solid var(--line);padding:16px 14px;position:relative}
+.flow .step:first-child{border-radius:12px 0 0 12px}
+.flow .step:last-child{border-radius:0 12px 12px 0}
+.flow .step .n{counter-increment:step;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--neon)}
+.flow .step .n::before{content:"0" counter(step) " / "}
+.flow .step h5{font-size:14px;margin:5px 0 4px}
+.flow .step p{font-size:12px;color:var(--muted);margin:0}
+
+/* code */
+.code{background:#060a08;border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;overflow-x:auto;margin:16px 0;position:relative}
+.code .cmt{color:var(--muted2)}
+.code .kw{color:#ff8fb0}
+.code .fn{color:var(--cyan)}
+.code .str{color:var(--neon-dim)}
+.code .top{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);position:absolute;top:10px;right:14px;letter-spacing:1px}
+
+/* divider strip */
+.strip{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted2);letter-spacing:2px;text-align:center;margin:46px 0 6px;text-transform:uppercase}
+
+/* exam quick */
+.exam{background:linear-gradient(160deg,rgba(200,255,94,.06),rgba(84,227,194,.03));border:1px solid rgba(200,255,94,.25);border-radius:16px;padding:26px 26px 22px;margin-top:30px}
+.exam h3{margin-top:0}
+.qa{border-bottom:1px solid rgba(30,47,39,.6);padding:12px 0}
+.qa:last-child{border:none}
+.qa .q{color:var(--neon);font-weight:600;font-size:14.5px;margin-bottom:4px}
+.qa .a{color:var(--muted);font-size:13.5px;margin:0}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0}
+.gloss .term{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 15px}
+.gloss .term b{color:var(--cyan);font-family:'JetBrains Mono',monospace;font-size:13px;display:block;margin-bottom:3px}
+.gloss .term span{font-size:13px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding-top:24px;color:var(--muted2);font-size:12.5px;font-family:'JetBrains Mono',monospace;text-align:center}
+
+@media(max-width:880px){
+  .nav{display:none}
+  .g2,.g3,.g4,.cia,.gloss{grid-template-columns:1fr}
+  .flow{flex-direction:column}
+  .flow .step{border-radius:0!important;min-width:0}
+  .flow .step:first-child{border-radius:12px 12px 0 0!important}
+  .flow .step:last-child{border-radius:0 0 12px 12px!important}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- NAV -->
+<aside class="nav">
+  <div class="brand">⬡ ULTRAGUÍA</div>
+  <div class="brand-sub">UNIDAD 3 · v.completa</div>
+  <div class="group-label">Plan de Seguridad</div>
+  <a href="#s1"><span class="num">01</span>Objetivos del plan</a>
+  <a href="#s2"><span class="num">02</span>Tríada CIA</a>
+  <a href="#s3"><span class="num">03</span>Alcance del plan</a>
+  <a href="#s4"><span class="num">04</span>Inventario de activos</a>
+  <a href="#s5"><span class="num">05</span>Análisis de riesgos</a>
+  <a href="#s6"><span class="num">06</span>Controles de seguridad</a>
+  <a href="#s7"><span class="num">07</span>Políticas y roles</a>
+  <a href="#s8"><span class="num">08</span>Respuesta a incidentes</a>
+  <div class="group-label">Normas</div>
+  <a href="#s9"><span class="num">09</span>ISO/IEC 27001</a>
+  <a href="#s10"><span class="num">10</span>NIST · COBIT · ITIL</a>
+  <a href="#s11"><span class="num">11</span>Factor humano</a>
+  <div class="group-label">Delitos & Datos</div>
+  <a href="#s12"><span class="num">12</span>Delitos informáticos</a>
+  <a href="#s13"><span class="num">13</span>Protección de datos</a>
+  <div class="group-label">Forense & ML</div>
+  <a href="#s14"><span class="num">14</span>Cómputo forense</a>
+  <a href="#s15"><span class="num">15</span>Metodología forense</a>
+  <a href="#s16"><span class="num">16</span>Monitoreo con ML</a>
+  <div class="group-label">Cierre</div>
+  <a href="#gloss"><span class="num">▤</span>Glosario</a>
+  <a href="#exam"><span class="num">★</span>Repaso exprés</a>
+</aside>
+
+<!-- MAIN -->
+<main>
+  <div class="hero">
+    <span class="tag"><span class="dot"></span>Seguridad Informática y Análisis Forense</span>
+    <h1>Ultraguía de la <span class="hl">Unidad 3</span></h1>
+    <p>Documento maestro de repaso: plan de seguridad informática, normas internacionales, principios, delitos informáticos, protección de datos, cómputo forense y un sistema de monitoreo con Machine Learning. Todo con definiciones, ejemplos y tablas.</p>
+    <div class="hero-meta">
+      <span class="chip">Pilar: <b>Tríada CIA</b></span>
+      <span class="chip">Fórmula: <b>Riesgo = Prob × Impacto</b></span>
+      <span class="chip">Norma estrella: <b>ISO/IEC 27001:2022</b></span>
+      <span class="chip">Eslabón débil: <b>el humano</b></span>
+      <span class="chip">16 secciones</span>
+    </div>
+  </div>
+
+  <!-- 01 OBJETIVOS -->
+  <section id="s1">
+    <div class="sec-head"><span class="sec-num">01</span><h2>Objetivos del Plan de Seguridad</h2></div>
+    <p class="sec-intro">Un plan de seguridad informática tiene como propósito principal proteger los recursos tecnológicos y la información de una organización frente a amenazas, vulnerabilidades y ataques. Para ello define objetivos claros que orientan todas las medidas, políticas y controles que se implementarán.</p>
+    <div class="def"><b>¿Qué preguntas responde?</b> ¿Qué información debe protegerse? · ¿Qué amenazas existen? · ¿Qué consecuencias tendría una falla de seguridad? · ¿Qué nivel de protección necesita la organización?</div>
+
+    <div class="grid g3">
+      <div class="card"><span class="ic">🔐</span><h5>Proteger información sensible</h5><p>Es el objetivo central. Si la información cae en manos equivocadas puede causar daños económicos, problemas legales, pérdida de reputación o robo de identidad.</p>
+        <ul class="clean dash"><li>Datos personales, contraseñas</li><li>Información financiera y médica</li><li>Expedientes, bases de datos</li><li>Proyectos y estrategias</li></ul>
+      </div>
+      <div class="card cyan"><span class="ic">🚪</span><h5>Evitar accesos no autorizados</h5><p>Impedir que personas no autorizadas entren a sistemas, apps o bases de datos. Los accesos pueden venir de:</p>
+        <ul class="clean dash"><li>Hackers externos</li><li>Empleados descontentos</li><li>Robo de contraseñas</li><li>Usuarios fuera de su rol</li></ul>
+      </div>
+      <div class="card blue"><span class="ic">⚠️</span><h5>Reducir riesgos tecnológicos</h5><p>Disminuir la probabilidad y el impacto de eventos mediante acciones preventivas: antivirus, firewalls, actualización de software, respaldos, monitoreo y capacitación.</p>
+      </div>
+      <div class="card amber"><span class="ic">♻️</span><h5>Garantizar continuidad del negocio</h5><p>Que la organización siga operando aunque caiga un servidor, falle internet u ocurra un ransomware. Requiere respaldos automáticos, equipos de reemplazo y sitios alternos.</p>
+      </div>
+      <div class="card"><span class="ic">⚖️</span><h5>Cumplir normas y leyes</h5><p>Cumplir leyes de protección de datos, regulaciones bancarias e ISO 27001. El incumplimiento genera multas, demandas, sanciones legales y pérdida de confianza.</p>
+      </div>
+      <div class="card red"><span class="ic">💸</span><h5>Minimizar pérdidas económicas</h5><p>Los incidentes provocan robo de dinero, pago de rescates, daño a equipos y multas. Invertir en seguridad cuesta mucho menos que enfrentar un ataque grave.</p>
+      </div>
+    </div>
+    <div class="box tip"><span class="lbl">Ejemplo escolar</span><p>En una escuela, un alumno no debería tener acceso a los expedientes administrativos ni a las calificaciones de otros estudiantes. Eso es control de acceso por roles aplicado a un objetivo del plan.</p></div>
+  </section>
+
+  <!-- 02 CIA -->
+  <section id="s2">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Los Pilares: Tríada CIA</h2></div>
+    <p class="sec-intro">El fundamento de toda la seguridad de la información, conocida como la tríada CIA. Son las tres propiedades que se deben garantizar siempre sobre cualquier activo de información.</p>
+    <div class="cia">
+      <div class="pillar"><div class="big">C</div><h5>Confidencialidad</h5><p>La información es accesible solo por personas autorizadas, evitando la divulgación no autorizada.</p><div class="how">↳ cifrado · autenticación · control de acceso</div></div>
+      <div class="pillar"><div class="big">I</div><h5>Integridad</h5><p>Asegura la exactitud y fiabilidad de los datos, protegiéndolos de modificación, corrupción o manipulación no autorizada en su almacenamiento o transmisión.</p><div class="how">↳ hashes · firmas · checksums</div></div>
+      <div class="pillar"><div class="big">A</div><h5>Disponibilidad</h5><p>Los sistemas, aplicaciones y datos están accesibles cuando los usuarios autorizados los necesitan, minimizando el tiempo de inactividad.</p><div class="how">↳ respaldos · redundancia · alta disponibilidad</div></div>
+    </div>
+    <div class="box key"><span class="lbl">Principios complementarios</span><p><strong>Autenticación:</strong> verificar la identidad (usuario/contraseña, biometría). <strong>Autorización:</strong> definir qué puede hacer cada usuario. <strong>No repudio:</strong> evitar que alguien niegue una acción que realizó. <strong>Trazabilidad / auditoría:</strong> registrar las actividades dentro del sistema.</p></div>
+  </section>
+
+  <!-- 03 ALCANCE -->
+  <section id="s3">
+    <div class="sec-head"><span class="sec-num">03</span><h2>Alcance del Plan</h2></div>
+    <p class="sec-intro">El alcance define qué elementos de la organización estarán protegidos y cuáles entran dentro de las medidas de seguridad. Es una de las partes más importantes porque delimita claramente hasta dónde se aplican las políticas, controles y procedimientos.</p>
+    <div class="def"><b>Riesgo de no definirlo:</b> sistemas importantes sin protección, falta de responsabilidad sobre recursos, controles insuficientes, confusión entre departamentos, pérdida de información y mayor riesgo de incidentes. Ej.: una empresa protege sus servidores pero olvida los móviles de empleados o la nube.</div>
+
+    <h3>Elementos que forman parte del alcance</h3>
+    <div class="grid g4">
+      <div class="card"><span class="ic">🖥️</span><h5>Servidores</h5><p>Almacenan información y dan servicios. Se protegen con control de accesos, antivirus, firewalls, actualizaciones y respaldos.</p></div>
+      <div class="card cyan"><span class="ic">🗄️</span><h5>Bases de datos</h5><p>Información estructurada y sensible. Requieren cifrado, control de permisos, monitoreo de accesos y respaldos.</p></div>
+      <div class="card blue"><span class="ic">💻</span><h5>Equipos de cómputo</h5><p>PCs y laptops: pueden ser puerta de entrada de malware. Antivirus, contraseñas, bloqueo de pantalla.</p></div>
+      <div class="card"><span class="ic">🌐</span><h5>Redes</h5><p>LAN, WiFi, VPN. Firewalls, segmentación de red, cifrado de conexiones y monitoreo de tráfico.</p></div>
+      <div class="card amber"><span class="ic">✉️</span><h5>Correo electrónico</h5><p>De los más vulnerables (phishing, malware). Filtros de spam, MFA y escaneo de adjuntos.</p></div>
+      <div class="card"><span class="ic">👤</span><h5>Datos personales</h5><p>De alumnos, empleados o clientes: nombre, CURP, calificaciones, datos bancarios. Cifrado y restricción de acceso.</p></div>
+      <div class="card cyan"><span class="ic">📱</span><h5>Dispositivos móviles</h5><p>Pueden perderse o robarse. Biometría, cifrado, borrado remoto, VPN.</p></div>
+      <div class="card blue"><span class="ic">☁️</span><h5>Servicios en la nube</h5><p>Riesgo de accesos no autorizados y mala configuración. Políticas de acceso, cifrado y auditorías.</p></div>
+    </div>
+    <div class="box warn"><span class="lbl">Límites del alcance</span><p>También hay que especificar qué queda FUERA del plan: equipos personales no autorizados, sistemas obsoletos, sucursales externas y servicios de terceros no contratados. Esto evita confusiones y facilita la implementación de controles.</p></div>
+  </section>
+
+  <!-- 04 INVENTARIO -->
+  <section id="s4">
+    <div class="sec-head"><span class="sec-num">04</span><h2>Inventario y Clasificación de Activos</h2></div>
+    <p class="sec-intro">Es una de las etapas más importantes del plan porque identifica qué recursos existen y cuáles necesitan mayor protección. Sin un inventario adecuado, la organización podría dejar recursos importantes sin proteger.</p>
+    <div class="def"><b>Activo:</b> cualquier elemento que tenga valor para la organización y cuya pérdida, daño o alteración pueda afectar sus operaciones. <b>Inventario de activos:</b> lista detallada de todos los recursos físicos, digitales y humanos que forman parte de la organización.</div>
+
+    <h3>¿Qué debe incluir el inventario?</h3>
+    <p>Nombre del activo, ubicación, responsable, función, nivel de importancia, riesgos asociados y nivel de clasificación.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Activo</th><th>Responsable</th><th>Ubicación</th><th>Clasificación</th></tr></thead>
+        <tbody>
+          <tr><td>A1</td><td>Base de datos de alumnos</td><td>Departamento escolar</td><td>Servidor principal</td><td><span class="pill p-conf">Confidencial</span></td></tr>
+          <tr><td>A2</td><td>Computadoras del laboratorio</td><td>Área de TI</td><td>Laboratorio de cómputo</td><td><span class="pill p-int">Interna</span></td></tr>
+          <tr><td>A3</td><td>Página web institucional</td><td>Área de sistemas</td><td>Servidor web</td><td><span class="pill p-pub">Pública</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Tipos de activos</h3>
+    <div class="grid g3">
+      <div class="card"><span class="ic">📊</span><h5>Información</h5><p>El activo más importante: datos personales, expedientes, calificaciones, contraseñas, nóminas, contratos.</p></div>
+      <div class="card cyan"><span class="ic">🖨️</span><h5>Equipos</h5><p>Dispositivos físicos: PCs, laptops, servidores, impresoras, escáneres, videovigilancia.</p></div>
+      <div class="card blue"><span class="ic">🔌</span><h5>Redes</h5><p>LAN, WiFi, VPN, redes de sucursales y equipos de telecomunicaciones.</p></div>
+      <div class="card amber"><span class="ic">🧩</span><h5>Aplicaciones</h5><p>Sistemas escolares, de nómina, plataformas educativas, apps bancarias, correo.</p></div>
+      <div class="card"><span class="ic">👥</span><h5>Recursos humanos</h5><p>Empleados, directivos, docentes, técnicos, alumnos, proveedores. Principal factor de riesgo.</p></div>
+      <div class="card cyan"><span class="ic">📄</span><h5>Documentación</h5><p>Manuales, contratos, políticas, procedimientos, reportes, facturas, licencias.</p></div>
+    </div>
+    <p style="margin-top:6px"><strong>Infraestructura:</strong> centros de datos, cableado, racks, aire acondicionado, energía eléctrica, plantas de respaldo y cámaras. No siempre contiene información, pero es esencial para operar.</p>
+
+    <h3>Niveles de clasificación</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Nivel</th><th>Descripción</th><th>Ejemplos</th><th>Medidas</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill p-pub">Pública</span></td><td>Cualquiera puede conocerla sin riesgo.</td><td>Web, horarios, publicidad, contacto.</td><td>Mantener disponible e íntegra.</td></tr>
+          <tr><td><span class="pill p-int">Interna</span></td><td>Solo se usa dentro de la organización.</td><td>Procedimientos, reportes, comunicados.</td><td>No compartir sin autorización.</td></tr>
+          <tr><td><span class="pill p-conf">Confidencial</span></td><td>Acceso solo a autorizados; su fuga daña.</td><td>Datos personales, nóminas, expedientes.</td><td>Cifrado, control de accesos, monitoreo.</td></tr>
+          <tr><td><span class="pill p-rest">Restringida</span></td><td>La más crítica; consecuencias graves.</td><td>Claves maestras, info bancaria, contratos.</td><td>Máximo nivel de protección.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box tip"><span class="lbl">Por qué clasificar</span><p>Permite priorizar recursos, proteger lo más importante, reducir riesgos, evitar accesos indebidos, cumplir normas y facilitar auditorías. No tiene sentido proteger una página pública igual que una base de datos de alumnos o una nómina.</p></div>
+  </section>
+
+  <!-- 05 RIESGOS -->
+  <section id="s5">
+    <div class="sec-head"><span class="sec-num">05</span><h2>Análisis y Evaluación de Riesgos</h2></div>
+    <p class="sec-intro">Identifica los posibles problemas que pueden afectar a la organización y determina cuáles requieren mayor atención. Busca saber qué puede ocurrir, qué tan probable es y qué tan grave sería el daño.</p>
+    <div class="def"><b>Riesgo:</b> existe cuando una <em>amenaza</em> puede aprovechar una <em>vulnerabilidad</em> y causar un daño a un activo. Ej.: un hacker (amenaza) aprovecha una contraseña débil (vulnerabilidad) para entrar a un sistema.</div>
+
+    <h3>Amenazas</h3>
+    <p>Eventos, personas, condiciones o situaciones que pueden causar daño a un activo. Se dividen en tres categorías:</p>
+    <div class="grid g3">
+      <div class="card blue"><h5>Naturales</h5><p>Causas externas de la naturaleza.</p><ul class="clean dash"><li>Inundaciones, terremotos</li><li>Incendios, huracanes</li><li>Tormentas eléctricas</li></ul></div>
+      <div class="card red"><h5>Humanas</h5><p>Intencionales o accidentales.</p><ul class="clean dash"><li>Intencionales: hackers, sabotaje, fraude, phishing, malware, ransomware</li><li>Accidentales: errores humanos, borrado de archivos, mala configuración</li></ul></div>
+      <div class="card amber"><h5>Tecnológicas</h5><p>Fallas o problemas de la tecnología.</p><ul class="clean dash"><li>Fallas de hardware</li><li>Caídas de servidores y red</li><li>Errores de software</li><li>Cortes de energía, obsolescencia</li></ul></div>
+    </div>
+
+    <h3>Vulnerabilidades</h3>
+    <p>Debilidades o fallas que pueden ser aprovechadas por una amenaza. Una amenaza por sí sola no siempre es un problema: el riesgo aparece cuando hay una vulnerabilidad explotable.</p>
+    <div class="grid g2">
+      <div class="card"><h5>Ejemplos comunes</h5><ul class="clean dash"><li>Red WiFi sin contraseña</li><li>Contraseñas débiles</li><li>Sistemas desactualizados</li><li>Falta de antivirus o respaldos</li><li>Puertos abiertos innecesarios</li><li>Falta de políticas de seguridad</li></ul></div>
+      <div class="card cyan"><h5>Dónde se encuentran</h5><ul class="clean"><li>Equipos</li><li>Redes</li><li>Aplicaciones</li><li>Personas (sin capacitación)</li><li>Procesos</li><li>Infraestructura</li></ul></div>
+    </div>
+
+    <h3>Probabilidad e impacto</h3>
+    <div class="grid g2">
+      <div class="tbl-wrap" style="margin:0">
+        <table>
+          <thead><tr><th>Probabilidad</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td>Muy baja</td><td>Poco probable que ocurra</td></tr>
+            <tr><td>Baja</td><td>Casos aislados</td></tr>
+            <tr><td>Media</td><td>Posibilidad moderada</td></tr>
+            <tr><td>Alta</td><td>Ocurre con frecuencia</td></tr>
+            <tr><td>Muy alta</td><td>Muy probable que ocurra</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap" style="margin:0">
+        <table>
+          <thead><tr><th>Impacto</th><th>Descripción</th></tr></thead>
+          <tbody>
+            <tr><td class="lvl-bajo">Bajo</td><td>Consecuencias menores</td></tr>
+            <tr><td class="lvl-medio">Medio</td><td>Afecta parcialmente la operación</td></tr>
+            <tr><td class="lvl-alto">Alto</td><td>Provoca daños importantes</td></tr>
+            <tr><td class="lvl-crit">Crítico</td><td>Puede detener la organización</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p style="margin-top:10px"><em>Ejemplos:</em> el phishing tiene probabilidad alta (ocurre seguido); un terremoto, baja según la región. Perder una impresora es impacto bajo; la caída del servidor principal, alto o crítico.</p>
+
+    <div class="formula">Riesgo = Probabilidad × Impacto</div>
+
+    <h3>Ejemplo de evaluación aplicado a una escuela</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Activo</th><th>Amenaza</th><th>Vulnerabilidad</th><th>Prob.</th><th>Impacto</th><th>Nivel</th></tr></thead>
+        <tbody>
+          <tr><td>BD de alumnos</td><td>Robo de información</td><td>Contraseñas débiles</td><td>Alta</td><td>Alto</td><td class="lvl-alto">Alto</td></tr>
+          <tr><td>Plataforma educativa</td><td>Caída del servidor</td><td>Falta de mantenimiento</td><td>Media</td><td>Alto</td><td class="lvl-alto">Alto</td></tr>
+          <tr><td>Laboratorio de cómputo</td><td>Malware</td><td>Antivirus desactualizado</td><td>Alta</td><td>Medio</td><td class="lvl-alto">Alto</td></tr>
+          <tr><td>Expedientes impresos</td><td>Incendio</td><td>Sin respaldo digital</td><td>Baja</td><td>Alto</td><td class="lvl-medio">Medio</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box key"><span class="lbl">Priorización de riesgos</span><p><strong>Bajos:</strong> se monitorean, sin acción inmediata. <strong>Medios:</strong> controles básicos, revisión periódica. <strong>Altos:</strong> medidas urgentes e inversión en controles. <strong>Críticos:</strong> atención inmediata, pueden detener la operación de la organización.</p></div>
+  </section>
+
+  <!-- 06 CONTROLES -->
+  <section id="s6">
+    <div class="sec-head"><span class="sec-num">06</span><h2>Controles de Seguridad</h2></div>
+    <p class="sec-intro">Los controles son medidas implementadas para reducir riesgos. Se clasifican según el momento en que actúan respecto al incidente.</p>
+    <div class="grid g3">
+      <div class="card"><h5>Preventivos</h5><p>Buscan evitar que el incidente ocurra.</p><ul class="clean dash"><li>Antivirus</li><li>Firewalls</li><li>Autenticación multifactor</li><li>Cifrado de datos</li><li>Capacitación de usuarios</li></ul></div>
+      <div class="card cyan"><h5>Detectivos</h5><p>Permiten descubrir incidentes cuando ocurren.</p><ul class="clean dash"><li>Monitoreo de red</li><li>Registros de actividad (logs)</li><li>Sistemas SIEM</li><li>Alertas automáticas</li></ul></div>
+      <div class="card amber"><h5>Correctivos</h5><p>Ayudan a restaurar el sistema después de un incidente.</p><ul class="clean dash"><li>Copias de seguridad</li><li>Recuperación de desastres</li><li>Restauración de sistemas</li></ul></div>
+    </div>
+    <div class="def"><b>SIEM</b> (Security Information and Event Management): sistema que centraliza y correlaciona los registros y eventos de seguridad de toda la organización para detectar incidentes en tiempo real.</div>
+  </section>
+
+  <!-- 07 POLITICAS Y ROLES -->
+  <section id="s7">
+    <div class="sec-head"><span class="sec-num">07</span><h2>Políticas y Roles</h2></div>
+    <p class="sec-intro">Las políticas de seguridad son reglas que indican cómo deben actuar los usuarios y cómo debe manejarse la información. Deben estar documentadas, ser conocidas por el personal y revisarse periódicamente.</p>
+    <div class="grid g2">
+      <div class="card">
+        <h5>Políticas importantes</h5>
+        <ul class="clean">
+          <li>De contraseñas</li>
+          <li>De control de acceso</li>
+          <li>De uso de dispositivos</li>
+          <li>De uso de correo electrónico</li>
+          <li>De respaldo de información</li>
+          <li>De trabajo remoto</li>
+          <li>De uso de internet</li>
+          <li>De dispositivos móviles</li>
+        </ul>
+      </div>
+      <div class="card cyan">
+        <h5>Roles y responsabilidades</h5>
+        <p>Cada persona debe saber su función en materia de seguridad. Definir roles reduce la confusión y facilita la respuesta ante incidentes.</p>
+        <ul class="clean dash">
+          <li>TI administra la infraestructura</li>
+          <li>Directivos aprueban políticas y recursos</li>
+          <li>Usuarios protegen sus credenciales</li>
+          <li>Responsables de seguridad supervisan incidentes</li>
+          <li>Auditores verifican el cumplimiento</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 08 RESPUESTA -->
+  <section id="s8">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Respuesta a Incidentes y Continuidad</h2></div>
+    <p class="sec-intro">Un plan debe indicar qué hacer cuando ocurre un incidente: cómo detectarlo, a quién reportarlo, quién decide, cómo contenerlo, recuperar los sistemas y documentar lo ocurrido.</p>
+    <h3>Etapas de respuesta a incidentes</h3>
+    <div class="flow">
+      <div class="step"><span class="n"></span><h5>Preparación</h5><p>Estar listos antes del evento.</p></div>
+      <div class="step"><span class="n"></span><h5>Detección</h5><p>Identificar el incidente.</p></div>
+      <div class="step"><span class="n"></span><h5>Análisis</h5><p>Entender qué ocurrió.</p></div>
+      <div class="step"><span class="n"></span><h5>Contención</h5><p>Frenar el daño.</p></div>
+      <div class="step"><span class="n"></span><h5>Erradicación</h5><p>Eliminar la causa raíz.</p></div>
+      <div class="step"><span class="n"></span><h5>Recuperación</h5><p>Restaurar sistemas.</p></div>
+      <div class="step"><span class="n"></span><h5>Lecciones</h5><p>Aprender y mejorar.</p></div>
+    </div>
+
+    <h3>Continuidad del negocio y recuperación ante desastres</h3>
+    <p>El plan contempla qué hacer ante un evento grave: respaldos periódicos, sitios alternos, recuperación de servidores, restauración de bases de datos, planes de contingencia y procedimientos de emergencia. El objetivo es seguir operando aun después de un incidente importante.</p>
+
+    <div class="box tip"><span class="lbl">Mejora continua</span><p>La seguridad no se implementa una sola vez. Requiere auditorías de seguridad, revisión de políticas, monitoreo de incidentes, evaluación de nuevos riesgos, actualización de software y revisión de controles. Así el plan sigue siendo efectivo frente a nuevas amenazas.</p></div>
+  </section>
+
+  <p class="strip">— Bloque 2 · Normas y estándares de seguridad —</p>
+
+  <!-- 09 ISO -->
+  <section id="s9">
+    <div class="sec-head"><span class="sec-num">09</span><h2>ISO/IEC 27001</h2></div>
+    <p class="sec-intro">La norma internacional más reconocida para la gestión de la seguridad de la información. Define los requisitos para establecer, implementar, mantener y mejorar continuamente un <strong>SGSI</strong> (Sistema de Gestión de Seguridad de la Información, o ISMS en inglés).</p>
+    <div class="grid g2">
+      <div class="card">
+        <h5>Datos clave</h5>
+        <ul class="clean dash">
+          <li>Primera publicación: 2005 (revisiones 2013 y 2022)</li>
+          <li>Edición vigente: <strong>ISO/IEC 27001:2022</strong></li>
+          <li>Emisores: ISO + Comisión Electrotécnica Internacional (IEC)</li>
+          <li>Familia: serie ISO/IEC 27000</li>
+          <li>+70,000 organizaciones certificadas en 150 países</li>
+        </ul>
+      </div>
+      <div class="card cyan">
+        <h5>Estructura y requisitos</h5>
+        <p>Se compone de <strong>11 cláusulas obligatorias (0 a 10)</strong> y un <strong>Anexo A con 93 controles</strong>.</p>
+        <p>Las cláusulas 4 a 10 cubren: contexto organizacional, liderazgo, planificación, soporte, operación, evaluación del desempeño y mejora continua.</p>
+        <p>El Anexo A agrupa controles en 4 dominios: <em>organizacional, personas, físico y tecnológico</em> (reducidos desde 114 en 2013).</p>
+      </div>
+    </div>
+    <div class="box key"><span class="lbl">Certificación y transición</span><p>La certificación es opcional pero da evidencia independiente del compromiso con la seguridad. Un organismo acreditado audita en dos fases. Las certificaciones de 2013 debían migrar a la versión 2022 antes del <strong>31 de octubre de 2025</strong>.</p></div>
+    <div class="box tip"><span class="lbl">Beneficios</span><p>Identificar y mitigar riesgos de forma sistemática, reducir la exposición a ciberataques, cumplir requisitos legales y de clientes, mejorar la confianza de socios y aportar resiliencia operativa. Se basa en la tríada CIA.</p></div>
+    <div class="def"><b>ISO/IEC 27002</b> complementa a la 27001 proporcionando las buenas prácticas para aplicar concretamente los controles de seguridad.</div>
+  </section>
+
+  <!-- 10 OTRAS NORMAS -->
+  <section id="s10">
+    <div class="sec-head"><span class="sec-num">10</span><h2>NIST · COBIT · ITIL</h2></div>
+    <p class="sec-intro">Otros tres marcos de referencia ampliamente usados, cada uno con un enfoque distinto: ciberseguridad, gobierno de TI y gestión de servicios.</p>
+    <div class="grid g3">
+      <div class="card cyan">
+        <span class="ic">🇺🇸</span><h5>NIST</h5>
+        <p>National Institute of Standards and Technology. Agencia federal de EE.UU. (Dpto. de Comercio), fundada en <strong>1901</strong>, sede en Maryland, ~3,000 científicos.</p>
+        <p>Su <strong>Cybersecurity Framework</strong> se basa en 5 funciones:</p>
+        <ul class="clean dash"><li>Identificar</li><li>Proteger</li><li>Detectar</li><li>Responder</li><li>Recuperar</li></ul>
+      </div>
+      <div class="card amber">
+        <span class="ic">🏛️</span><h5>COBIT</h5>
+        <p>Control Objectives for Information and Related Technologies. Desarrollado por <strong>ISACA</strong> (1996). Versión actual: COBIT 2019.</p>
+        <p>Marco de <strong>gobierno y gestión de TI</strong>. Alinea la estrategia de TI con los objetivos empresariales, garantizando control, cumplimiento y valor. Evolucionó de COBIT 3 → 4.1 → 5 → 2019.</p>
+      </div>
+      <div class="card blue">
+        <span class="ic">⚙️</span><h5>ITIL</h5>
+        <p>Information Technology Infrastructure Library. Prácticas para la <strong>gestión de servicios de TI (ITSM)</strong>. Origen: gobierno del Reino Unido (años 80). Organización: AXELOS.</p>
+        <p>Versión actual: <strong>ITIL 4</strong> (2019), con 7 principios rectores y 34 prácticas. Incorpora ágil, DevOps y Lean. Certificaciones: Foundation a Master.</p>
+      </div>
+    </div>
+    <div class="box tip"><span class="lbl">¿Para qué sirven todas estas normas?</span><p>Reducir riesgos · proteger datos sensibles (clientes, empresa, alumnos) · cumplir leyes y regulaciones · mejorar la confianza de usuarios e instituciones · estandarizar los procesos de seguridad. No son solo reglas técnicas: son guías que incluyen procesos, personas y tecnología.</p></div>
+  </section>
+
+  <!-- 11 FACTOR HUMANO -->
+  <section id="s11">
+    <div class="sec-head"><span class="sec-num">11</span><h2>El Factor Humano</h2></div>
+    <p class="sec-intro">Uno de los puntos más importantes y más descuidados. Aunque exista tecnología avanzada, <strong>el ser humano sigue siendo el eslabón más vulnerable</strong> de la cadena de seguridad.</p>
+    <div class="grid g2">
+      <div class="card red">
+        <h5>Principales riesgos humanos</h5>
+        <ul class="clean dash">
+          <li>Uso de contraseñas débiles</li>
+          <li>Compartir información sin verificar</li>
+          <li>Caer en ataques de ingeniería social</li>
+          <li>Descargar archivos maliciosos</li>
+          <li>Falta de capacitación</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h5>Cómo fortalecerlo</h5>
+        <ul class="clean">
+          <li>Capacitación continua</li>
+          <li>Políticas claras de seguridad</li>
+          <li>Simulacros de ataques (phishing)</li>
+          <li>Cultura organizacional de seguridad</li>
+          <li>Buenas prácticas: no compartir contraseñas, verificar correos sospechosos, bloquear equipos</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <p class="strip">— Bloque 3 · Delitos informáticos y protección de datos —</p>
+
+  <!-- 12 DELITOS -->
+  <section id="s12">
+    <div class="sec-head"><span class="sec-num">12</span><h2>Delitos Informáticos</h2></div>
+    <p class="sec-intro">Actividades ilícitas realizadas mediante computadoras, redes o dispositivos electrónicos con el fin de dañar o robar información. La hiperconectividad y el uso masivo de redes sociales han multiplicado los vectores de ataque y la exposición de las víctimas.</p>
+
+    <div class="grid g2">
+      <div class="card red"><h5>4.3.1 · Descubrimiento y revelación</h5><p>Acceso no autorizado a secretos o datos privados ajenos sin consentimiento: apoderarse de correos, interceptar telecomunicaciones o difundir imágenes privadas. Protege la integridad moral y la esfera íntima. Delito grave con prisión y multas.</p></div>
+      <div class="card red"><h5>4.3.2 · Amenazas, coacciones y acoso</h5><p><strong>Ciberacoso:</strong> hostigamiento sistemático que afecta la salud mental. <strong>Amenazas digitales:</strong> anuncio de un mal futuro ("si no haces X, publicaré tus conversaciones"). Provoca ansiedad, depresión y aislamiento. Denunciar a la Policía Cibernética.</p></div>
+      <div class="card amber"><h5>4.3.3 · Calumnias e injurias online</h5><p><strong>Calumnia:</strong> imputar falsamente un delito a alguien. <strong>Injuria:</strong> expresión que lesiona la dignidad, menoscabando la fama o estimación. En internet el daño a la reputación es permanente y difícil de borrar.</p></div>
+      <div class="card red"><h5>4.3.4 · Violencia de género digital</h5><p><strong>Sexting sin consentimiento:</strong> difundir contenido íntimo para humillar o controlar. <strong>Control y stalking:</strong> apps espía o geolocalización para vigilar a la pareja. Es una extensión de la violencia física al plano virtual.</p></div>
+      <div class="card red"><h5>4.3.5 · Libertad e indemnidad sexual</h5><p><strong>Grooming:</strong> un adulto se hace pasar por menor para ganarse la confianza de un niño con fines sexuales. <strong>Sextorsión:</strong> chantaje tras obtener imágenes íntimas. Prevención: educación digital temprana y privacidad estricta.</p></div>
+      <div class="card amber"><h5>4.3.6 · Suplantación de identidad</h5><p><strong>Phishing:</strong> correos falsos que imitan bancos. <strong>Perfiles falsos</strong> y <strong>robo de cuentas</strong> para pedir dinero a contactos. Solución: autenticación de dos pasos (2FA) y nunca compartir códigos por mensaje.</p></div>
+      <div class="card red"><h5>4.3.7 · Delitos de odio digital</h5><p>Ataques directos a grupos por su raza, religión, orientación sexual o discapacidad. La libertad de expresión tiene límites: no ampara el odio ni la incitación a la violencia.</p></div>
+      <div class="card amber"><h5>4.3.8 · Estafas y fraudes online</h5><p><strong>Compras falsas:</strong> tiendas que nunca envían y roban datos de tarjeta. <strong>Ingeniería social:</strong> manipulación para revelar información. <strong>Mensajería SOS:</strong> "mamá, perdí mi móvil, necesito dinero urgente".</p></div>
+    </div>
+
+    <h3>4.3.9 · Daños y malware</h3>
+    <p>El daño informático implica borrar, dañar o alterar datos o programas, impidiendo su correcto funcionamiento. Afecta tanto a usuarios particulares como a grandes corporaciones.</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Tipo de malware</th><th>Función</th><th>Severidad</th></tr></thead>
+        <tbody>
+          <tr><td>Ransomware</td><td>Secuestro de datos a cambio de rescate</td><td class="lvl-crit">Crítico</td></tr>
+          <tr><td>Spyware</td><td>Espionaje y robo de información</td><td class="lvl-alto">Alto</td></tr>
+          <tr><td>Adware</td><td>Publicidad invasiva</td><td class="lvl-medio">Medio</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="box warn"><span class="lbl">4.3.10 · Sabotaje e infraestructura</span><p><strong>Ataques DDoS:</strong> saturar servidores con tráfico falso para tirar servicios críticos (bancos, gobiernos). <strong>Interrupción:</strong> destrucción de redes para causar pérdidas económicas masivas y caos social. <strong>Defensa:</strong> sistemas de detección de intrusos (IDS), firewalls robustos y planes de contingencia.</p></div>
+    <div class="box key"><span class="lbl">Marco legal y recursos</span><p>Código Penal (Arts. 197–278: delitos contra la intimidad y el patrimonio) · INCIBE · UNESCO (ciudadanía digital) · Policía Cibernética (CNP/Guardia Civil) · GDPR / LOPD / LFPDPPP.</p></div>
+  </section>
+
+  <!-- 13 PROTECCION DATOS -->
+  <section id="s13">
+    <div class="sec-head"><span class="sec-num">13</span><h2>Protección de Datos y Privacidad</h2></div>
+    <p class="sec-intro">La protección de datos es un derecho fundamental que busca garantizar la privacidad y el control sobre nuestra información personal en el entorno digital. El cumplimiento normativo es el pilar de cualquier sistema de vigilancia.</p>
+    <div class="grid g3">
+      <div class="card"><span class="ic">🕵️</span><h5>Anonimización</h5><p>Antes de almacenar datos para entrenamiento o análisis, se deben eliminar los Datos de Identificación Personal (PII) que no sean estrictamente necesarios para el reporte legal.</p></div>
+      <div class="card cyan"><span class="ic">📜</span><h5>GDPR / LFPDPPP</h5><p>Garantizar el "derecho al olvido" y la transparencia en el procesamiento. El sistema debe registrar logs de auditoría que justifiquen por qué se bloqueó a un usuario o se filtró un contenido.</p></div>
+      <div class="card amber"><span class="ic">🤝</span><h5>Ética en IA</h5><p>Implementar un <strong>Human-in-the-loop</strong> (humano en el circuito) para las alertas de alta severidad, evitando que sesgos del algoritmo resulten en censura injustificada.</p></div>
+    </div>
+    <div class="def"><b>PII</b> (Personally Identifiable Information): cualquier dato que permita identificar a una persona, como nombre, CURP, dirección, correo, datos bancarios o biométricos.</div>
+    <div class="box tip"><span class="lbl">Buenas prácticas de protección personal</span><p>Autenticación de dos pasos (2FA) · contraseñas seguras y cifradas · configuración estricta de privacidad · desconfianza ante perfiles desconocidos · ser crítico con la información · denunciar cualquier abuso. La ciberseguridad no es solo técnica: es una actitud de precaución y ética digital.</p></div>
+  </section>
+
+  <p class="strip">— Bloque 4 · Cómputo forense y monitoreo inteligente —</p>
+
+  <!-- 14 FORENSE -->
+  <section id="s14">
+    <div class="sec-head"><span class="sec-num">14</span><h2>Introducción al Cómputo Forense</h2></div>
+    <p class="sec-intro">El cómputo o informática forense es una rama de la seguridad informática encargada de investigar incidentes o delitos sin alterar la evidencia encontrada.</p>
+    <div class="def"><b>Sus 5 funciones:</b> Identificar · Preservar · Analizar · Recuperar · Presentar evidencia digital, proveniente de computadoras, celulares, USB, servidores, redes y discos duros.</div>
+    <p>Es importante porque casi todas las actividades dejan rastros digitales (correos, redes sociales, archivos, historiales, registros de acceso) que pueden servir como evidencia cuando ocurre un incidente.</p>
+
+    <h3>Objetivos del cómputo forense</h3>
+    <div class="grid g4">
+      <div class="card"><h5>Recuperar información</h5><p>Archivos eliminados o dañados.</p></div>
+      <div class="card cyan"><h5>Detectar actividad sospechosa</h5><p>Accesos no autorizados o comportamientos extraños.</p></div>
+      <div class="card blue"><h5>Obtener evidencia digital</h5><p>Pruebas útiles para investigaciones.</p></div>
+      <div class="card amber"><h5>Apoyar procesos legales</h5><p>Empresas, auditorías, investigaciones y juicios.</p></div>
+    </div>
+
+    <h3>Principios fundamentales</h3>
+    <div class="grid g4">
+      <div class="card"><h5>Integridad</h5><p>La evidencia no debe modificarse: se trabaja sobre copias forenses, nunca sobre el original.</p></div>
+      <div class="card cyan"><h5>Cadena de custodia</h5><p>Registro de quién manipuló la evidencia, cuándo, cómo y dónde se almacenó. Garantiza validez legal.</p></div>
+      <div class="card blue"><h5>Confidencialidad</h5><p>La información obtenida debe protegerse.</p></div>
+      <div class="card amber"><h5>Disponibilidad</h5><p>La evidencia se mantiene accesible para el análisis.</p></div>
+    </div>
+
+    <h3>Herramientas y tipos de evidencia</h3>
+    <div class="grid g2">
+      <div class="card">
+        <h5>Herramientas clave</h5>
+        <ul class="clean">
+          <li><b>Autopsy</b> — análisis y recuperación de archivos</li>
+          <li><b>FTK Imager</b> — creación de imágenes forenses</li>
+          <li><b>EnCase</b> — investigación forense profesional</li>
+          <li><b>Wireshark</b> — análisis de tráfico de red</li>
+        </ul>
+      </div>
+      <div class="card cyan">
+        <h5>Tipos de evidencia digital</h5>
+        <ul class="clean dash">
+          <li>Archivos: documentos, imágenes</li>
+          <li>Registros: logs del sistema</li>
+          <li>Navegación: historial web</li>
+          <li>Comunicación: correos, chats</li>
+          <li>Multimedia: videos, audios</li>
+          <li>Redes: direcciones IP</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="box key"><span class="lbl">Relación investigación ↔ forense</span><p>La <strong>investigación</strong> busca resolver el caso: ¿qué ocurrió?, ¿quién lo hizo?, ¿cuándo?, ¿cómo? Formula hipótesis e identifica responsables. El <strong>cómputo forense</strong> busca y genera la evidencia técnica: encuentra evidencia digital, analiza dispositivos, recupera información y reconstruye eventos. Sin evidencia digital sería difícil demostrar incidentes e identificar responsables.</p></div>
+  </section>
+
+  <!-- 15 METODOLOGIA -->
+  <section id="s15">
+    <div class="sec-head"><span class="sec-num">15</span><h2>Metodología Forense</h2></div>
+    <p class="sec-intro">Conjunto de pasos organizados para realizar correctamente una investigación. Es importante porque evita errores, protege la evidencia y garantiza resultados confiables.</p>
+
+    <h3>Fases generales del cómputo forense</h3>
+    <div class="flow">
+      <div class="step"><span class="n"></span><h5>Identificación</h5><p>Qué ocurrió, qué dispositivos analizar.</p></div>
+      <div class="step"><span class="n"></span><h5>Preservación</h5><p>Proteger sin modificar (bloqueadores de escritura).</p></div>
+      <div class="step"><span class="n"></span><h5>Recolección</h5><p>Extraer archivos, registros, metadatos.</p></div>
+      <div class="step"><span class="n"></span><h5>Análisis</h5><p>Interpretar: patrones, accesos, conexiones.</p></div>
+      <div class="step"><span class="n"></span><h5>Documentación</h5><p>Registrar procedimientos, herramientas, hallazgos.</p></div>
+      <div class="step"><span class="n"></span><h5>Presentación</h5><p>Reportes, auditorías, tribunales.</p></div>
+    </div>
+
+    <h3>Metodología para computadoras individuales</h3>
+    <p>Proceso forense aplicado a una sola computadora o laptop, para recuperar información, identificar actividades y encontrar evidencia. Etapas principales:</p>
+    <div class="grid g3">
+      <div class="card"><h5>1 · Aseguramiento</h5><p>Evitar apagar incorrectamente, modificar archivos o alterar evidencia. Documentar estado del equipo, conexiones, fecha y hora.</p></div>
+      <div class="card cyan"><h5>2 · Imagen forense</h5><p>Copia exacta del disco duro. Nunca se trabaja directamente sobre el original; esto protege la integridad de la evidencia.</p></div>
+      <div class="card blue"><h5>3 · Adquisición de datos</h5><p>Historial de navegación, documentos, papelera, archivos ocultos, registros y descargas.</p></div>
+      <div class="card amber"><h5>4 · Recuperación de archivos</h5><p>Aunque un archivo se elimine, muchas veces permanece físicamente en el disco. Las herramientas forenses pueden recuperarlo.</p></div>
+      <div class="card"><h5>5 · Análisis de actividad</h5><p>Horarios de acceso, programas utilizados, dispositivos USB conectados, cuentas utilizadas.</p></div>
+      <div class="card cyan"><h5>6 · Generación de reporte</h5><p>Documentar hallazgos, evidencias, procedimientos y conclusiones.</p></div>
+    </div>
+
+    <div class="box key"><span class="lbl">Caso de ejemplo</span><p>Un empleado borra documentos confidenciales → 1) se asegura la computadora · 2) se crea la imagen forense · 3) se recuperan los archivos eliminados · 4) se analiza la actividad del usuario · 5) se documentan los resultados. El uso de metodologías adecuadas garantiza la <strong>integridad, confiabilidad y validez</strong> de la evidencia digital.</p></div>
+  </section>
+
+  <!-- 16 ML -->
+  <section id="s16">
+    <div class="sec-head"><span class="sec-num">16</span><h2>Sistema de Monitoreo con ML</h2></div>
+    <p class="sec-intro">Detección automática de amenazas en redes sociales usando Python y Machine Learning. El volumen masivo de datos facilita la propagación de contenido ilegal y discurso de odio; la moderación humana es insuficiente y se requiere IA para identificar patrones sospechosos antes de que escalen.</p>
+
+    <h3>Arquitectura del sistema</h3>
+    <div class="flow">
+      <div class="step"><span class="n"></span><h5>Ingesta</h5><p>API (Tweepy) captura flujos de datos constantes.</p></div>
+      <div class="step"><span class="n"></span><h5>Procesamiento</h5><p>Limpieza y normalización de texto con spaCy.</p></div>
+      <div class="step"><span class="n"></span><h5>Análisis</h5><p>Clasificación multiclase con Transformers (BERT).</p></div>
+      <div class="step"><span class="n"></span><h5>Acción</h5><p>Disparo de alertas y mitigación automática.</p></div>
+    </div>
+
+    <h3>Ecosistema de desarrollo</h3>
+    <div class="grid g3">
+      <div class="card"><h5>Procesamiento</h5><p><strong>Pandas & NumPy:</strong> gestión de estructuras de datos y análisis estadístico masivo.</p></div>
+      <div class="card cyan"><h5>Inteligencia</h5><p><strong>Hugging Face:</strong> modelos de lenguaje pre-entrenados (BERT, RoBERTa) para detectar toxicidad.</p></div>
+      <div class="card amber"><h5>Respuesta</h5><p><strong>FastAPI:</strong> interfaz robusta para alertas y reportes en tiempo real.</p></div>
+    </div>
+
+    <h3>Detección y patrones de conducta</h3>
+    <div class="grid g2">
+      <div class="card blue">
+        <h5>Categorías de clasificación</h5>
+        <p>Con modelos pre-entrenados como BERT o RoBERTa se clasifican publicaciones en:</p>
+        <ul class="clean">
+          <li>Discurso de odio (hate speech)</li>
+          <li>Incitación a la violencia</li>
+          <li>Promoción de actividades ilegales</li>
+          <li>Spam / Phishing</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h5>Heurística del usuario</h5>
+        <p>No basta con analizar el texto; el sistema monitorea el comportamiento:</p>
+        <ul class="clean dash">
+          <li><b>Velocidad de publicación:</b> detección de bots</li>
+          <li><b>Análisis de grafos:</b> relación entre cuentas sospechosas (NetworkX)</li>
+          <li><b>Similitud semántica:</b> mensajes peligrosos replicados con variaciones</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Código de ejemplo</h3>
+    <div class="code"><span class="top">python</span><span class="kw">import</span> tweepy
+<span class="kw">from</span> transformers <span class="kw">import</span> pipeline
+
+<span class="cmt"># 1. Configuración del modelo</span>
+classifier = <span class="fn">pipeline</span>(<span class="str">"text-classification"</span>, model=<span class="str">"unitary/toxic-bert"</span>)
+
+<span class="cmt"># 2. Lógica de monitoreo</span>
+<span class="kw">def</span> <span class="fn">monitor_social_media</span>(post_text):
+    prediction = <span class="fn">classifier</span>(post_text)
+    <span class="cmt"># Si la probabilidad de toxicidad es mayor al 90%</span>
+    <span class="kw">if</span> prediction[0][<span class="str">'label'</span>] == <span class="str">'toxic'</span> <span class="kw">and</span> prediction[0][<span class="str">'score'</span>] > <span class="str">0.90</span>:
+        <span class="fn">generate_alert</span>(post_text, prediction[0][<span class="str">'score'</span>])
+        <span class="fn">execute_protection_measures</span>()
+
+<span class="kw">def</span> <span class="fn">execute_protection_measures</span>():
+    <span class="cmt"># Lógica para bloquear o reportar</span>
+    <span class="fn">print</span>(<span class="str">"Acción de protección ejecutada: contenido filtrado."</span>)</div>
+
+    <h3>Medidas de protección y mitigación</h3>
+    <div class="grid g3">
+      <div class="card"><h5>Bloqueo y filtrado</h5><p>Listas negras dinámicas. Si un usuario supera un umbral de puntuación de riesgo (R&gt;θ), el sistema envía un POST a la API de la red social para restringir la cuenta.</p></div>
+      <div class="card cyan"><h5>Filtrado de contenido</h5><p>Middleware que oculta automáticamente publicaciones con tokens prohibidos o imágenes analizadas con OpenCV o TensorFlow que muestren contenido explícito.</p></div>
+      <div class="card amber"><h5>Reporte automatizado</h5><p>Informe en PDF o JSON con la evidencia (ID de usuario, timestamp, contenido original y leyes presuntamente infringidas) para cumplimiento o autoridades.</p></div>
+    </div>
+    <div class="box key"><span class="lbl">Dato de rendimiento</span><p>El aprendizaje continuo permite reducir los falsos positivos en un <strong>45%</strong> tras las primeras 4 semanas de implementación.</p></div>
+  </section>
+
+  <!-- GLOSARIO -->
+  <section id="gloss">
+    <div class="sec-head"><span class="sec-num">▤</span><h2>Glosario Rápido</h2></div>
+    <p class="sec-intro">Términos clave que pueden preguntarte durante la presentación.</p>
+    <div class="gloss">
+      <div class="term"><b>SGSI / ISMS</b><span>Sistema de Gestión de Seguridad de la Información.</span></div>
+      <div class="term"><b>Tríada CIA</b><span>Confidencialidad, Integridad, Disponibilidad.</span></div>
+      <div class="term"><b>Amenaza</b><span>Evento que puede causar daño a un activo.</span></div>
+      <div class="term"><b>Vulnerabilidad</b><span>Debilidad explotable por una amenaza.</span></div>
+      <div class="term"><b>Riesgo</b><span>Probabilidad × Impacto.</span></div>
+      <div class="term"><b>SIEM</b><span>Centraliza eventos de seguridad para detectarlos.</span></div>
+      <div class="term"><b>Phishing</b><span>Correos falsos para robar credenciales.</span></div>
+      <div class="term"><b>Ransomware</b><span>Malware que secuestra datos por un rescate.</span></div>
+      <div class="term"><b>DDoS</b><span>Saturar servidores para tirar servicios.</span></div>
+      <div class="term"><b>2FA</b><span>Autenticación de dos factores.</span></div>
+      <div class="term"><b>PII</b><span>Datos que identifican a una persona.</span></div>
+      <div class="term"><b>Cadena de custodia</b><span>Registro de manipulación de evidencia.</span></div>
+      <div class="term"><b>Imagen forense</b><span>Copia exacta de un disco para analizar.</span></div>
+      <div class="term"><b>Grooming</b><span>Adulto que engaña a un menor con fines sexuales.</span></div>
+      <div class="term"><b>Human-in-the-loop</b><span>Revisión humana de decisiones de la IA.</span></div>
+      <div class="term"><b>BERT / RoBERTa</b><span>Modelos de lenguaje para clasificar texto.</span></div>
+    </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="exam">
+    <div class="exam">
+      <h3>★ Repaso exprés (antes de presentar)</h3>
+      <div class="qa"><p class="q">¿Qué es la tríada CIA?</p><p class="a">Confidencialidad, Integridad y Disponibilidad: los tres pilares de la seguridad de la información.</p></div>
+      <div class="qa"><p class="q">¿Cuál es la fórmula del riesgo?</p><p class="a">Riesgo = Probabilidad × Impacto. Permite priorizar qué riesgos atender primero.</p></div>
+      <div class="qa"><p class="q">Diferencia entre amenaza y vulnerabilidad</p><p class="a">La amenaza es el evento que puede dañar; la vulnerabilidad es la debilidad que la amenaza aprovecha.</p></div>
+      <div class="qa"><p class="q">Tres tipos de amenazas</p><p class="a">Naturales, humanas (intencionales/accidentales) y tecnológicas.</p></div>
+      <div class="qa"><p class="q">Cuatro niveles de clasificación de activos</p><p class="a">Pública, Interna, Confidencial y Restringida.</p></div>
+      <div class="qa"><p class="q">Tres tipos de controles de seguridad</p><p class="a">Preventivos (evitan), detectivos (descubren) y correctivos (restauran).</p></div>
+      <div class="qa"><p class="q">¿Qué define ISO/IEC 27001?</p><p class="a">Cómo implementar un SGSI. 11 cláusulas + Anexo A (93 controles). Versión vigente: 2022.</p></div>
+      <div class="qa"><p class="q">5 funciones del NIST Cybersecurity Framework</p><p class="a">Identificar, Proteger, Detectar, Responder y Recuperar.</p></div>
+      <div class="qa"><p class="q">¿Para qué sirven COBIT e ITIL?</p><p class="a">COBIT: gobierno de TI alineado al negocio. ITIL: gestión de servicios de TI (ITSM).</p></div>
+      <div class="qa"><p class="q">¿Cuál es el eslabón más vulnerable?</p><p class="a">El factor humano. Se fortalece con capacitación, políticas claras y simulacros de phishing.</p></div>
+      <div class="qa"><p class="q">Calumnia vs injuria</p><p class="a">Calumnia: imputar falsamente un delito. Injuria: lesionar la dignidad o fama de una persona.</p></div>
+      <div class="qa"><p class="q">Ransomware vs spyware vs adware</p><p class="a">Ransomware (secuestro, crítico), spyware (espionaje, alto), adware (publicidad, medio).</p></div>
+      <div class="qa"><p class="q">¿Por qué no se trabaja sobre el dispositivo original en forense?</p><p class="a">Para preservar la integridad de la evidencia y su validez legal: se usan copias / imágenes forenses.</p></div>
+      <div class="qa"><p class="q">6 fases del cómputo forense</p><p class="a">Identificación, Preservación, Recolección, Análisis, Documentación y Presentación.</p></div>
+      <div class="qa"><p class="q">¿Qué hace el sistema de monitoreo con ML?</p><p class="a">Ingesta (Tweepy) → procesa (spaCy) → clasifica con BERT/RoBERTa → dispara alertas y mitigación automática.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    Ultraguía · Unidad 3 — Seguridad Informática y Análisis Forense · UVM &nbsp;|&nbsp; Versión completa · 16 secciones · Mayo 2026
+  </footer>
+</main>
+</div>
+
+<script>
+const links=[...document.querySelectorAll('.nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const obs=new IntersectionObserver(es=>{
+  es.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a=links.find(l=>l.getAttribute('href')==='#'+e.target.id);
+      if(a)a.classList.add('active');
+    }
+  });
+},{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
